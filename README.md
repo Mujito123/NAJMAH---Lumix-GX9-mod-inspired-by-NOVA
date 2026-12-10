@@ -14,7 +14,7 @@ Custom SD-card UI & color engine port of NOVA to the Panasonic Lumix DC-GX9 (MC2
 > [!CAUTION]
 > **READ BEFORE DOING ANYTHING — USE AT YOUR OWN RISK**
 > - **GX9 (`MC282`, Firmware 1.5) ONLY.** Do **NOT** install on a GX80/GX85/GX7 Mark II (`MC262`) or any other body. Cross-flashing permanently bricks cameras.
-> - **Status:** Verified **offline** against decrypted `GX9__V15.bin` and inside the **Unicorn ARMv7-A emulator (14/14 dirty-RAM tests passing)**, plus independently audited offline. **On-camera hardware bring-up is still required** — this is **not** a plug-and-play consumer release yet.
+> - **Status:** Verified **offline** against decrypted `GX9__V15.bin` and inside the **Unicorn ARMv7-A emulator (14/14 dirty-RAM tests passing)**, plus independently audited offline. **On-camera hardware bring-up is still required** — this is **not** a plug-and-play consumer release yet and has not been tested on a real camera.
 > - **Mandatory ROM Backup First:** Never attempt any EEPROM unlock or loader flash without first exporting a full factory ROM backup (`GX9F.TXT` / `GX9A.TXT` / `GX9U.TXT`) via service mode and storing copies off the SD card.
 > - **IBIS Boot-Loop Warning:** If a camera enters a reboot loop with repeated stabiliser clicking/clunking, immediately pull **both the battery and the SD card together** to prevent IBIS hardware damage.
 > - **No Warranty / No Affiliation:** This project is an independent open-source reverse-engineering effort, not affiliated with or endorsed by Panasonic. No official firmware images, vendor keys, or commercial LUTs are distributed in this repository.
