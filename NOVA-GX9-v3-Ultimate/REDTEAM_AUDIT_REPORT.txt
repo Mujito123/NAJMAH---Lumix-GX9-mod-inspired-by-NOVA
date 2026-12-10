@@ -1,0 +1,20 @@
+
+=== RED-TEAM AUDIT: GX9LDR_0x04758000.BIN (BASE=0x04758000) ===
+  [PASS] 1. GXLD header exact (367,288 B), entry == BASE+8 (0x04758008), 0 GX80 leaks
+  [PASS] 2. Dirty-RAM Safe Mode (GX9SAFE.TXT): BSS zeroed, clean exit, 0 hooks touched
+  [PASS] 3. Dirty-RAM Fail-Closed: Corrupted FUNNEL refused cleanly with 0 bytes written
+  [PASS] 4. Dirty-RAM Live Run: 9 frames, n_luts=374, FUNNEL cleanly restored to 0xB5704A40
+  [PASS] 5. Swap Trampoline Pass-Through: r2 == 0x07DF5BFC preserved!
+  [PASS] 6. Live 3D LUT Hook (0x0403F31E): Ross/Leica/Hasselblad/Ricoh/Fuji/Creator injected & restored!
+  [PASS] 7. 4K Bitrate (0x0435F208): 100M -> 200M -> 100M byte-exact!
+
+=== RED-TEAM AUDIT: GX9LDR_0x00A13000.BIN (BASE=0x00A13000) ===
+  [PASS] 1. GXLD header exact (367,288 B), entry == BASE+8 (0x00A13008), 0 GX80 leaks
+  [PASS] 2. Dirty-RAM Safe Mode (GX9SAFE.TXT): BSS zeroed, clean exit, 0 hooks touched
+  [PASS] 3. Dirty-RAM Fail-Closed: Corrupted FUNNEL refused cleanly with 0 bytes written
+  [PASS] 4. Dirty-RAM Live Run: 9 frames, n_luts=374, FUNNEL cleanly restored to 0xB5704A40
+  [PASS] 5. Swap Trampoline Pass-Through: r2 == 0x07DF5BFC preserved!
+  [PASS] 6. Live 3D LUT Hook (0x0403F31E): Ross/Leica/Hasselblad/Ricoh/Fuji/Creator injected & restored!
+  [PASS] 7. 4K Bitrate (0x0435F208): 100M -> 200M -> 100M byte-exact!
+
+ALL 14 RED-TEAM DIRTY-RAM TESTS ACROSS BOTH LOADER BASES PASSED!
