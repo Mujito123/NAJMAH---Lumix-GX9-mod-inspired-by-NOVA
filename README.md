@@ -1,6 +1,7 @@
 # NAJMAH-GX9 — Full 3D Film Shelf UI & Real-Time LUT Port for Panasonic Lumix DC-GX9 inspired by NOVA
 
 Custom SD-card UI & color engine port of NOVA to the Panasonic Lumix DC-GX9 (MC282, Firmware 1.5).
+Najmah (نجمة) : An Arabic word means "A Star"..
 
 > **Experimental, RAM-only custom SD-card UI & colour engine port of [NOVA](https://github.com/frxncyyy/nova) to the Panasonic Lumix DC-GX9 / GX7 Mark III (`MC282`, Firmware 1.5).**
 
