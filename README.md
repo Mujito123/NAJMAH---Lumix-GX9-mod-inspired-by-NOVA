@@ -33,6 +33,15 @@ Existing GX9 community builds bring NOVA's film simulations to the GX9 with a pl
 - **Community-Requested Extras:** Cinematic frame guides including **Hasselblad XPan 65:24**, **2:1 Univisium**, **2.39:1 Scope**, **1.85:1**, **4:3**, **4:5**, and **9:16**, plus customizable **AF/AE Lock** quick shortcut support.
 
 ---
+![Project Screenshot](NAJMAH-GX9/screenshots/01_home.png)
+![Project Screenshot](NAJMAH-GX9/screenshots/02_film_shelf_3d.png)
+![Project Screenshot](NAJMAH-GX9/screenshots/03_film_detail_curve_chart.png)
+![Project Screenshot](NAJMAH-GX9/screenshots/04_finetune.png)
+![Project Screenshot](NAJMAH-GX9/screenshots/05_emu_arm_shelf.png)
+![Project Screenshot](NAJMAH-GX9/screenshots/06_emu_arm_detail.png)
+![Project Screenshot](NAJMAH-GX9/screenshots/07_emu_arm_xpan_65_24.png)
+![Project Screenshot](NAJMAH-GX9/screenshots/08_live_lut_ross_leica_372.png)
+---
 
 ## Architecture & Safety Guarantees
 
