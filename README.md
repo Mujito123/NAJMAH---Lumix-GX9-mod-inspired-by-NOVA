@@ -32,16 +32,50 @@ Existing GX9 community builds bring NOVA's film simulations to the GX9 with a pl
 - **4K Bitrate Unlocker (`0x0435F208`, Stride `0x74`):** Fail-closed, reversible RAM patch targeting the 8 4K/4:3 `@100 Mbps` entries `{9, 10, 13, 14, 19, 21, 24, 26}` (`+0x18` max, `+0x48` target, `+0x50` 48 Mbps cap multiplier `2 → 3/4`) for `100 / 125 / 150 / 200 Mbps` testing (hardware thermal/sustained rate still requires on-camera validation).
 - **Community-Requested Extras:** Cinematic frame guides including **Hasselblad XPan 65:24**, **2:1 Univisium**, **2.39:1 Scope**, **1.85:1**, **4:3**, **4:5**, and **9:16**, plus customizable **AF/AE Lock** quick shortcut support.
 
----
-![Project Screenshot](NAJMAH-GX9/screenshots/01_home.png)
-![Project Screenshot](NAJMAH-GX9/screenshots/02_film_shelf_3d.png)
-![Project Screenshot](NAJMAH-GX9/screenshots/03_film_detail_curve_chart.png)
-![Project Screenshot](NAJMAH-GX9/screenshots/04_finetune.png)
-![Project Screenshot](NAJMAH-GX9/screenshots/05_emu_arm_shelf.png)
-![Project Screenshot](NAJMAH-GX9/screenshots/06_emu_arm_detail.png)
-![Project Screenshot](NAJMAH-GX9/screenshots/07_emu_arm_xpan_65_24.png)
-![Project Screenshot](NAJMAH-GX9/screenshots/08_live_lut_ross_leica_372.png)
----
+## Screenshots
+
+<table>
+  <tr>
+    <td align="center">
+      <b>Home</b><br>
+      <img src="screenshots/01_home.png" width="100%">
+    </td>
+    <td align="center">
+      <b>Film Shelf</b><br>
+      <img src="screenshots/02_film_shelf_3d.png" width="100%">
+    </td>
+  </tr>
+  <tr>
+    <td align="center">
+      <b>Film Detail</b><br>
+      <img src="screenshots/03_film_detail_curve_chart.png" width="100%">
+    </td>
+    <td align="center">
+      <b>Finetune</b><br>
+      <img src="screenshots/04_finetune.png" width="100%">
+    </td>
+  </tr>
+  <tr>
+    <td align="center">
+      <b>EMU ARM Shelf</b><br>
+      <img src="screenshots/05_emu_arm_shelf.png" width="100%">
+    </td>
+    <td align="center">
+      <b>EMU ARM Detail</b><br>
+      <img src="screenshots/06_emu_arm_detail.png" width="100%">
+    </td>
+  </tr>
+  <tr>
+    <td align="center">
+      <b>EMU ARM XPAN</b><br>
+      <img src="screenshots/07_emu_arm_xpan_65_24.png" width="100%">
+    </td>
+    <td align="center">
+      <b>Live LUT</b><br>
+      <img src="screenshots/08_live_lut_ross_leica_372.png" width="100%">
+    </td>
+  </tr>
+</table>
 
 ## Architecture & Safety Guarantees
 
