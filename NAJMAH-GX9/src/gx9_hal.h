@@ -81,12 +81,31 @@ typedef struct { u8 raw[0x20]; } gx9_file_t;
 #define GX9_LUT3D_NODES_AT   0x0Cu        /* 729 x {u16 Y, u16 (Cr | Cb<<6)} */
 #define GX9_LUT3D_SIG        0xB70u       /* 8-byte change signature */
 
+/* ---- GX9 Live Camera State & Identity (verified against program.bin) ---- */
+#define GX9_MODEL_STR_ADDR   0x03F1C020u  /* "DC-GX9" / "DC-GX7MK3" prefix "DC-G" (0x472D4344) */
+#define GX9_FW_VER_ADDR      0x03F60002u  /* u16 == 0x0151 (GX9 v1.5) */
+#define GX9_MC282_ADDR       0x04077110u  /* "MC282\0" (universal GX9 / GX7 Mk III model code) */
+#define GX9_UI_MODE_ADDR     0x05EC0B4Cu  /* u16: 0x1001 = Live View, 0x3001 = Playback/Review */
+#define GX9_UI_MODE_PLAYBACK 0x3001u
+#define GX9_LUT_SIG_CACHE    0x06359738u  /* per-unit LUT signature cache (literal @ 0x0403EC98) */
+
+#define GX9_STATE_S2         0x06137C90u  /* HW-verified mirror base (literal @ 0x041A7F5C) */
+#define GX9_REC_MOVIE_ADDR   0x061381B1u  /* S2 + 0x521: normal movie recording active */
+#define GX9_REC_4KP_ADDR     0x06138715u  /* S2 + 0xA85: 4K Photo / Post-Focus burst active */
+#define GX9_REC_SUB_ADDR     0x06138716u  /* S2 + 0xA86: secondary movie recording state */
+#define GX9_DRIVE_MODE_ADDR  0x0613C1F9u  /* [0x041A5D8C]+9: 9=4K Photo, 10=Post-Focus */
+#define GX9_DRIVE_SUB_ADDR   0x05EC75E2u  /* [0x041A7F60]-0x68+2: 2 suppresses 4K Photo */
+
 /* ---- Safety Gates ---- */
 #define GX9_SAFE_FILE        "a:\\GX9SAFE.TXT"
 #define GX9_FUSE_MAX_FAILS   3u
 
 /* HAL API */
+int  gx9_hal_fw_identity_ok(void);
 int  gx9_hal_safe_mode_requested(void);
+int  gx9_hal_is_recording(void);
+int  gx9_hal_is_4kphoto_drive(void);
+int  gx9_hal_is_playback(void);
 void gx9_hal_sleep_ms(u32 ms);
 u32  gx9_hal_ticks(void);
 void gx9_hal_egl_wait_client(void);

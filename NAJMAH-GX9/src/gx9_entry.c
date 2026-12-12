@@ -6,6 +6,8 @@
 
 extern void pages_init(void);
 extern void can_lease(int on);
+extern void gx9_lut_unhook_if_installed(void);
+extern void gx9_opengate_unhook_if_installed(void);
 extern u32 *gx9_disp_band_buf(void);
 extern int  gx9_disp_acquire(void);
 extern void gx9_disp_release(void);
@@ -18,7 +20,17 @@ extern u32 __bss_end[];
 __attribute__((section(".text.entry")))
 void nova_gx9_entry(void)
 {
-    /* 0. Zero entire .bss before reading ANY static variable (critical on real camera warm/dirty RAM!) */
+    /* 0a. Fail-closed identity gate: refuse cleanly on non-MC282 / non-v1.5 (0x0151) firmware! */
+    if (!gx9_hal_fw_identity_ok()) return;
+
+    /* 0b. NEVER enter or zero .bss while the camera is actively recording! */
+    if (gx9_hal_is_recording()) return;
+
+    /* 0b. Warm-reentry safety: disconnect any active LUT/Open Gate hooks BEFORE zeroing .bss */
+    gx9_lut_unhook_if_installed();
+    gx9_opengate_unhook_if_installed();
+
+    /* 0c. Zero entire .bss before reading ANY static variable (critical on real camera warm/dirty RAM!) */
     for (volatile u32 *p = __bss_start; p < __bss_end; p++) {
         *p = 0u;
     }

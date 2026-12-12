@@ -7,7 +7,8 @@ Najmah (نجمة) : An Arabic word means "A Star"..
 
 ![Target](https://img.shields.io/badge/Target-Lumix%20DC--GX9%20(MC282%20FW%201.5)-FEB518?style=flat-square)
 ![Arch](https://img.shields.io/badge/Arch-ARMv7--A%20Cortex--A7%20Thumb--2-0A66C2?style=flat-square)
-![Status](https://img.shields.io/badge/Status-Emulator--Verified%20(14%2F14%20Unicorn)-3FB950?style=flat-square)
+![Version](https://img.shields.io/badge/Version-v1.2.2%20Dev%20Preview-8B5CF6?style=flat-square)
+![Status](https://img.shields.io/badge/Status-Not%20yet%20tested%20on%20camera-D97706?style=flat-square)
 ![Safety](https://img.shields.io/badge/Design-RAM--Only%20%7C%20Fail--Closed-D97706?style=flat-square)
 
 ---
@@ -54,6 +55,22 @@ Existing GX9 community builds bring NOVA's film simulations to the GX9 with a pl
   <img src="NAJMAH-GX9/screenshots/08_live_lut_ross_leica_372.png" width="48%">
 </p>
 
+## What's New in v1.2.2 (Developer Preview)
+
+> [!WARNING]
+> **v1.2.2 is a developer preview. It has NOT been tested on a real GX9 yet.** It was checked offline only (static review against the decrypted GX9 1.5 image + Unicorn emulator). Make a **full ROM backup first**, and do your **first boot in Safe mode** (empty `GX9SAFE.TXT` on the card root). Leave 4K bitrate at stock and Open Gate off until the plain UI has been confirmed working on your camera.
+
+- **LUT hand-off rewritten with 3 pinned buffers** (`GX9_LUT_NBUF = 3`): the live-view hook always reads a buffer the menu can't overwrite mid-copy, with `dmb ish` / cache-clean + `dsb` around every publish and a barrier between the LUT nodes and the `"3L"` signature. Stress-tested offline: 0 torn tables, 0 serial mismatches.
+- **Firmware identity gate:** refuses to install any hook unless the camera reports `MC282` + firmware `1.51` (`0x0151`).
+- **Per-boot signature nonce**, so a stale cached LUT signature can't be mistaken for a fresh one after power-on.
+- **Playback guard:** no LUT injection while reviewing images (`0x05EC0B4C == 0x3001`).
+- **Experimental 4:3 Open Gate 24p (`src/gx9_opengate.c`)** with recording / 4K-Photo guards and byte-exact stock restore. **Only the "Safe" (1.25x) variant is a reasonable first test;** the 1.12x and 1.00x variants are unproven and may give black or corrupted frames. Whether Safe records a correct 4:3 file depends on a firmware field that can only be confirmed on a real camera. All of this is RAM-only: a power cycle returns the camera to stock.
+- Offline results: 33/33 stock-byte guard sites verified, 18/18 red-team emulator checks passing on both loader builds (see `NAJMAH-GX9/REDTEAM_AUDIT_REPORT.txt`). Emulator passes prove the patches apply and restore cleanly; they do **not** prove the camera records valid video.
+
+<p align="center">
+  <img src="NAJMAH-GX9/screenshots/09_video_opengate_43_24p.png" width="48%">
+</p>
+
 ## Architecture & Safety Guarantees
 
 1. **Zero Flash / Zero EEPROM Writes:** Structurally verified across the full call set — `FS_WRITE`, the update policy byte (`0x03F1801A`), and EEPROM regions have **zero references** in the compiled binary. Removing the SD card returns the camera to stock.
@@ -89,7 +106,7 @@ python3 tools/test_gx9_lut_encoder.py
 python3 tools/audit_v3_ultimate.py
 ```
 
-Verified on **both** `GX9LDR_0x04758000.BIN` and `GX9LDR_0x00A13000.BIN` (`367,288 B`, `561.5 KiB` total RAM):
+Verified on **both** `GX9LDR_0x04758000.BIN` and `GX9LDR_0x00A13000.BIN` (`366,780 B` each):
 - Exact `GXLD` header & `BASE + 8` entry alignment, `0` GX80 address leaks
 - Dirty-RAM `GX9SAFE.TXT` kill-switch abort (`0` hooks touched)
 - Dirty-RAM fail-closed refusal on corrupted `FUNNEL` (`0` bytes written)

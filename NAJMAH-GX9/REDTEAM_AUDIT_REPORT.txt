@@ -1,20 +1,42 @@
 
 === RED-TEAM AUDIT: GX9LDR_0x04758000.BIN (BASE=0x04758000) ===
-  [PASS] 1. GXLD header exact (367,288 B), entry == BASE+8 (0x04758008), 0 GX80 leaks
+  [PASS] 1. GXLD header exact (366,780 B), entry == BASE+8 (0x04758008), 0 forbidden leaks
   [PASS] 2. Dirty-RAM Safe Mode (GX9SAFE.TXT): BSS zeroed, clean exit, 0 hooks touched
   [PASS] 3. Dirty-RAM Fail-Closed: Corrupted FUNNEL refused cleanly with 0 bytes written
   [PASS] 4. Dirty-RAM Live Run: 9 frames, n_luts=374, FUNNEL cleanly restored to 0xB5704A40
   [PASS] 5. Swap Trampoline Pass-Through: r2 == 0x07DF5BFC preserved!
-  [PASS] 6. Live 3D LUT Hook (0x0403F31E): Ross/Leica/Hasselblad/Ricoh/Fuji/Creator injected & restored!
-  [PASS] 7. 4K Bitrate (0x0435F208): 100M -> 200M -> 100M byte-exact!
+  [PASS] 6. Live 3D LUT Hook (0x0403F31E): 6 packs injected & cleanly restored (0x03E9F0CC..EB disjoint!)
+  [PASS] 7. Recording Guard (0x041A7D1C flags): ALL 3 flags block Bitrate (-5) & Open Gate (-2), 0 writes!
+  [PASS] 8. 4K Photo / Post-Focus Guard (0x041A598C): blocks enabling (-4), 0 writes!
+  [PASS] 9. 4K Bitrate (0x0435F208): 100M -> 200M -> 100M byte-exact!
+  [PASS] 10. Isolated Open Gate (Safe/1.12x/1.00x): LIVE Unicorn execution proves 0 impact on 4K 30p, 4K Photo, FHD!
+  [PASS] 11. Byte-Exact Stock Restore + Mid-Rec Unpatch Guard: 100% stock program.bin & 0xFF cave!
+  [PASS] 12. Exhaustive Fail-Closed Check: ALL 33/33 guard sites refused with exact error codes & 0 writes!
+  [PASS] 13. HAL Fail-Closed ROM Verification: corrupted 0x041A7F5C safely forces is_recording() == 1!
+  [PASS] 14. Warm-Reentry & Mid-Rec Entry Safety: mid-rec aborts intact; idle warm-reentry cleanly unhooks OG + LUT!
+  [PASS] 15. Hardware Barriers: verified `dsb sy` in dcache_clean + 2x `dmb ish` in apply_lut3d!
+  [PASS] 16. 3-Buffer Pinned Hand-Off + Nonce: A pinned untouched across A->B->C (0x047C83F8 != 0x047C9AC0), unique sigs!
+  [PASS] 17. Playback Guard (0x05EC0B4C): 0x3001 skipped (0 writes); 0x1001 graded cleanly!
+  [PASS] 18. Firmware Identity Gate (MC282 + 0x0151): wrong FW version refused entry & all hooks (0 writes)!
 
 === RED-TEAM AUDIT: GX9LDR_0x00A13000.BIN (BASE=0x00A13000) ===
-  [PASS] 1. GXLD header exact (367,288 B), entry == BASE+8 (0x00A13008), 0 GX80 leaks
+  [PASS] 1. GXLD header exact (366,780 B), entry == BASE+8 (0x00A13008), 0 forbidden leaks
   [PASS] 2. Dirty-RAM Safe Mode (GX9SAFE.TXT): BSS zeroed, clean exit, 0 hooks touched
   [PASS] 3. Dirty-RAM Fail-Closed: Corrupted FUNNEL refused cleanly with 0 bytes written
   [PASS] 4. Dirty-RAM Live Run: 9 frames, n_luts=374, FUNNEL cleanly restored to 0xB5704A40
   [PASS] 5. Swap Trampoline Pass-Through: r2 == 0x07DF5BFC preserved!
-  [PASS] 6. Live 3D LUT Hook (0x0403F31E): Ross/Leica/Hasselblad/Ricoh/Fuji/Creator injected & restored!
-  [PASS] 7. 4K Bitrate (0x0435F208): 100M -> 200M -> 100M byte-exact!
+  [PASS] 6. Live 3D LUT Hook (0x0403F31E): 6 packs injected & cleanly restored (0x03E9F0CC..EB disjoint!)
+  [PASS] 7. Recording Guard (0x041A7D1C flags): ALL 3 flags block Bitrate (-5) & Open Gate (-2), 0 writes!
+  [PASS] 8. 4K Photo / Post-Focus Guard (0x041A598C): blocks enabling (-4), 0 writes!
+  [PASS] 9. 4K Bitrate (0x0435F208): 100M -> 200M -> 100M byte-exact!
+  [PASS] 10. Isolated Open Gate (Safe/1.12x/1.00x): LIVE Unicorn execution proves 0 impact on 4K 30p, 4K Photo, FHD!
+  [PASS] 11. Byte-Exact Stock Restore + Mid-Rec Unpatch Guard: 100% stock program.bin & 0xFF cave!
+  [PASS] 12. Exhaustive Fail-Closed Check: ALL 33/33 guard sites refused with exact error codes & 0 writes!
+  [PASS] 13. HAL Fail-Closed ROM Verification: corrupted 0x041A7F5C safely forces is_recording() == 1!
+  [PASS] 14. Warm-Reentry & Mid-Rec Entry Safety: mid-rec aborts intact; idle warm-reentry cleanly unhooks OG + LUT!
+  [PASS] 15. Hardware Barriers: verified `dsb sy` in dcache_clean + 2x `dmb ish` in apply_lut3d!
+  [PASS] 16. 3-Buffer Pinned Hand-Off + Nonce: A pinned untouched across A->B->C (0x00A833F8 != 0x00A84AC0), unique sigs!
+  [PASS] 17. Playback Guard (0x05EC0B4C): 0x3001 skipped (0 writes); 0x1001 graded cleanly!
+  [PASS] 18. Firmware Identity Gate (MC282 + 0x0151): wrong FW version refused entry & all hooks (0 writes)!
 
-ALL 14 RED-TEAM DIRTY-RAM TESTS ACROSS BOTH LOADER BASES PASSED!
+ALL 36 RED-TEAM DIRTY-RAM & LIVE-FIRMWARE TESTS ACROSS BOTH LOADER BASES PASSED!

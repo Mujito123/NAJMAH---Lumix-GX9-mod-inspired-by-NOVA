@@ -212,10 +212,25 @@ static const char GX9_LUT_PATH[] = "a:\\NOVALUTS.BIN";
 static u8  s_lut_work[2187];
 static u8  s_film_tab[2187];
 static u8  s_comp_tab[2187];
-static u16 s_packed_lut[729 * 2] __attribute__((aligned(4)));
-static u32 s_lut_serial = 1;
-static int s_lut_active = 0;
+/* Lock-free 3-buffer pinned 3D LUT hand-off (UI core -> ISP core 0x0403F31E):
+ * 3 slots guarantee a free buffer even while one is published and another is pinned by the hook.
+ * {serial30, idx} is published in ONE atomic 32-bit word after dcache_clean + DSB SY + DMB ISH. */
+#define GX9_LUT_NBUF 3u
+static u16 s_packed_lut[GX9_LUT_NBUF][729 * 2] __attribute__((aligned(4)));
+static volatile u32 s_lut_pub     = 0u; /* (serial30 << 2) | idx ; 0 = none published */
+static volatile u32 s_lut_reading = 0u; /* idx + 1 while hook copies, 0 = idle */
+static u32 s_lut_serial_ctr       = 1u;
+static volatile int s_lut_active  = 0;
 static u8  s_vlog_preview[256];
+
+static inline void gx9_dmb_ish(void)
+{
+#ifdef GX9_TARGET_ARM
+    __asm__ volatile ("dmb ish" ::: "memory");
+#else
+    __asm__ volatile ("" ::: "memory");
+#endif
+}
 
 static int name19_eq(const char *a, const char *b)
 {
@@ -261,6 +276,19 @@ void feat_init(void)
     for (int i = 0; i < 256; i++) s_vlog_preview[i] = (u8)i;
     lut9_identity(s_film_tab);
     lut9_identity(s_comp_tab);
+    /* Per-boot signature nonce: avoids colliding with cached 0x06359738 after GX9 soft power-off! */
+    u32 nonce = (gx9_hal_ticks() ^ 0x00A53C19u) & 0x00FFFFFFu;
+#ifdef GX9_TARGET_ARM
+    if (gx9_hal_fw_identity_ok() && *(volatile u32 *)0x0403EC98u == GX9_LUT_SIG_CACHE) {
+        u32 cached = *(volatile u32 *)GX9_LUT_SIG_CACHE;
+        if ((nonce & 0x00FFFFFFu) == (cached & 0x00FFFFFFu)) nonce ^= 0x0055AA33u;
+    }
+#endif
+    if (nonce == 0u) nonce = 1u;
+    s_lut_serial_ctr = nonce;
+    s_lut_pub        = 0u;
+    s_lut_reading    = 0u;
+    s_lut_active     = 0;
     gx9_luts_scan();
 }
 
@@ -349,6 +377,11 @@ int tone_active(void)
 extern int  gx9_lut_hook_install(void);
 extern void gx9_lut_hook_remove(void);
 extern int  gx9_video_set_bitrate(int level);
+extern int  gx9_video_get_bitrate(void);
+extern const char *gx9_video_status(void);
+extern int  gx9_opengate_set(int mode);
+extern int  gx9_opengate_get(void);
+extern const char *gx9_opengate_status(void);
 extern void gx9_guide_set(int mode, int dim_pct);
 
 void feat_apply_engine(void)
@@ -370,8 +403,25 @@ void feat_apply_engine(void)
         if (ui_lut_strength < 100) lut9_strength(s_lut_work, s_lut_work, ui_lut_strength);
         lut9_compose(s_comp_tab, s_lut_work, s_comp_tab);
     }
-    gx9_hal_pack_lut3d(s_packed_lut, s_comp_tab);
-    s_lut_serial++;
+    /* Lock-free 3-buffer pinned publish: pick slot neither published nor pinned by ISP hook,
+     * pack -> dcache_clean (+ DSB SY) -> DMB ISH -> single atomic 32-bit {serial30, idx} publish. */
+    u32 pub_idx = s_lut_pub & 3u;
+    gx9_dmb_ish();
+    u32 rd = s_lut_reading;
+    u32 idx = 0u;
+    while (idx < GX9_LUT_NBUF
+           && ((s_lut_pub != 0u && idx == pub_idx) || (rd != 0u && idx == rd - 1u))) {
+        idx++;
+    }
+    if (idx >= GX9_LUT_NBUF) idx = (pub_idx + 1u) % GX9_LUT_NBUF;
+    gx9_hal_pack_lut3d(s_packed_lut[idx], s_comp_tab);
+    gx9_hal_dcache_clean(s_packed_lut[idx], sizeof(s_packed_lut[idx]));
+    s_lut_serial_ctr = (s_lut_serial_ctr + 1u) & 0x3FFFFFFFu;
+    if ((s_lut_serial_ctr & 0x00FFFFFFu) == 0u) s_lut_serial_ctr = (s_lut_serial_ctr + 1u) & 0x3FFFFFFFu;
+    if (s_lut_serial_ctr == 0u) s_lut_serial_ctr = 1u;
+    gx9_dmb_ish();
+    s_lut_pub = (s_lut_serial_ctr << 2) | idx;
+    gx9_dmb_ish();
     s_lut_active = 1;
     gx9_lut_hook_install();
 }
@@ -383,11 +433,24 @@ void feat_apply_ecm(void) {}
 void feat_apply_native(void) {}
 void feat_apply_rec_limit(void) {}
 void feat_apply_sscan(void) {}
-void feat_apply_video(void) { gx9_video_set_bitrate(cfg.br4k); }
+void feat_apply_video(void)
+{
+    gx9_video_set_bitrate(cfg.br4k);
+    cfg.br4k = gx9_video_get_bitrate();
+    gx9_opengate_set(cfg.open_gate);
+    cfg.open_gate = gx9_opengate_get();
+}
 void feat_grain_changed(void) {}
-void feat_reset_all(void) { feat_init(); }
+void feat_reset_all(void) { gx9_opengate_set(0); gx9_video_set_bitrate(0); feat_init(); }
 void feat_note(const char *msg, u32 ms) { (void)msg; (void)ms; }
-const char *feat_status(void) { return s_lut_active ? "GX9 LUT ACTIVE" : "GX9 1.5 READY"; }
+const char *feat_status(void)
+{
+    const char *og = gx9_opengate_status();
+    if (og) return og;
+    const char *vs = gx9_video_status();
+    if (vs) return vs;
+    return s_lut_active ? "GX9 LUT ACTIVE" : "GX9 1.5 READY";
+}
 const char *feat_cfg_state(void) { return "GX9 RAM"; }
 void feat_film_loading(void) {}
 int feat_lut_base(int idx) { (void)idx; return 0; }
@@ -400,12 +463,31 @@ int feat_webcam_running(void) { return 0; }
 void feat_webcam_toggle(void) {}
 void og_uv_changed(void) {}
 
-/* Accessor for GX9 image-pipeline hook */
-const u16 *gx9_active_packed_lut(u32 *serial_out)
+/* Lock-free pinned reader for GX9 image-pipeline hook (0x0403F31E on ISP core).
+ * Must be paired with gx9_lut_release() when non-NULL is returned. */
+const u16 *gx9_lut_acquire(u32 *serial_out)
 {
     if (!s_lut_active) return (const u16 *)0;
-    if (serial_out) *serial_out = s_lut_serial;
-    return s_packed_lut;
+    for (int tries = 0; tries < 8; tries++) {
+        u32 p = s_lut_pub;
+        if (p == 0u) return (const u16 *)0;
+        u32 idx = p & 3u;
+        if (idx >= GX9_LUT_NBUF) return (const u16 *)0;
+        s_lut_reading = idx + 1u;
+        gx9_dmb_ish();
+        if (s_lut_pub == p) {
+            if (serial_out) *serial_out = p >> 2;
+            return s_packed_lut[idx];
+        }
+    }
+    s_lut_reading = 0u;
+    return (const u16 *)0;
+}
+
+void gx9_lut_release(void)
+{
+    gx9_dmb_ish();
+    s_lut_reading = 0u;
 }
 
 /* ---- GX80-only S9 / G9P stubs (intentionally disabled on GX9) ---- */
